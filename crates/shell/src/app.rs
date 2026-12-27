@@ -2138,6 +2138,9 @@ impl App {
             if self.jump.is_some() {
                 self.close_menu();
             }
+            crate::jumps::dismiss();
+        } else if now.general.jump_lists && !was.general.jump_lists && !self.run.hands_off {
+            crate::jumps::prepare();
         }
         self.unsaved.config = true;
         self.after(Tick::Save, 400);
@@ -2280,7 +2283,11 @@ pub fn start(run: Run) -> Result<()> {
         unsafe { CreateDispatcherQueueController(DispatcherQueueOptions { dwSize: size_of::<DispatcherQueueOptions>() as u32, threadType: DQTYPE_THREAD_CURRENT, apartmentType: DQTAT_COM_STA })? };
     // For dragging things onto the bar.
     unsafe { windows::Win32::System::Ole::OleInitialize(None)? };
-    App::new(run)?.main_loop();
+    let mut app = App::new(run)?;
+    if app.st.cfg.general.jump_lists && !app.run.hands_off {
+        crate::jumps::prepare();
+    }
+    app.main_loop();
     Ok(())
 }
 

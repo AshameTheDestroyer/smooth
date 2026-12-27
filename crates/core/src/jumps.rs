@@ -33,6 +33,14 @@ pub struct Request {
     pub package: String,
 }
 
+/// The one line a helper waits for. Smooth closing the pipe before sending it ends the helper.
+pub fn read_request(input: impl std::io::BufRead) -> Option<Request> {
+    use std::io::BufRead;
+    let mut line = String::new();
+    input.take(16384).read_line(&mut line).ok()?;
+    serde_json::from_str(&line).ok()
+}
+
 pub fn same(a: &str, b: &str) -> bool {
     !a.is_empty() && a.eq_ignore_ascii_case(b)
 }
@@ -109,6 +117,16 @@ impl Request {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_waiting_helper_reads_one_request_and_gives_up_when_the_pipe_closes() {
+        let line = serde_json::to_string(&Request { catalog: "Acme.Notes".into(), ..Default::default() }).unwrap() + "\n";
+        assert_eq!(read_request(line.as_bytes()).unwrap().catalog, "Acme.Notes");
+        assert!(read_request(&b""[..]).is_none());
+        assert!(read_request(&b"{\"catalog\":"[..]).is_none());
+        let long = serde_json::to_string(&Request { catalog: "a".repeat(20000), ..Default::default() }).unwrap() + "\n";
+        assert!(read_request(long.as_bytes()).is_none());
+    }
 
     #[test]
     fn choose_the_owner_before_looking_at_its_list() {

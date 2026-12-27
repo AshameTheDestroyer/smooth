@@ -1,5 +1,7 @@
-//! Open a disposable shell worker only while the user has an app menu open.
+//! Hand each app menu to a disposable shell worker. The next one waits in advance, holding no
+//! shell objects until its menu opens.
 mod identity;
+mod standby;
 use crate::{
     jobs::{Link, Msg},
     state::State,
@@ -9,10 +11,12 @@ pub(crate) use smooth_core::jumps::Row;
 use smooth_core::jumps::{Request, Section, LIMIT};
 use std::io::{self, BufRead, Read, Write};
 use std::os::windows::process::CommandExt;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
+
+static STANDBY: standby::Standby = standby::Standby::new();
 
 #[derive(Default)]
 pub struct Snapshot {
@@ -100,23 +104,53 @@ fn read_rows(output: impl Read) -> Option<Vec<Row>> {
     (rows.len() <= LIMIT && rows.iter().all(|(section, title)| !title.is_empty() && title.len() <= 512 && !matches!(section, Section::Custom(name) if name.len() > 512))).then_some(rows)
 }
 
-// None only before a snapshot was shown. Never retry an action.
-fn session(req: &Request, extended: bool, rx: &Receiver<usize>, ticket: u64, link: &Link) -> Option<bool> {
+fn launch(extended: bool) -> Option<Child> {
     let mut cmd = Command::new(std::env::current_exe().ok()?);
     cmd.arg("--jump-list");
     if !extended {
         cmd.arg("--public");
     }
+    cmd.creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()
+}
+
+/// Has a helper started before the next app menu needs one.
+pub fn prepare() {
+    let _ = thread::Builder::new().name("app menu standby".into()).spawn(|| {
+        if !smooth_platform::wins::elevated(std::process::id()) {
+            STANDBY.fill(|| launch(true));
+        }
+    });
+}
+
+pub fn dismiss() {
+    STANDBY.clear();
+}
+
+fn hand_over(child: Child, line: &[u8]) -> Option<(Helper, ChildStdin, ChildStdout)> {
+    let mut helper = Helper(child, false);
+    let mut stdin = helper.0.stdin.take()?;
+    let stdout = helper.0.stdout.take()?;
+    stdin.write_all(line).ok()?;
+    Some((helper, stdin, stdout))
+}
+
+// None only before a snapshot was shown. Never retry an action.
+fn session(req: &Request, extended: bool, rx: &Receiver<usize>, ticket: u64, link: &Link) -> Option<bool> {
     let mut line = serde_json::to_vec(req).ok()?;
     if line.len() > 4000 {
         return Some(true);
     }
     line.push(b'\n');
-    let mut helper = Helper(cmd.creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?, false);
+    let waiting = if extended { STANDBY.take() } else { None };
+    if extended {
+        prepare();
+    }
+    // A helper that died while waiting costs this menu only the time to start another.
+    let (mut helper, mut stdin, stdout) = match waiting.and_then(|c| hand_over(c, &line)) {
+        Some(started) => started,
+        None => hand_over(launch(extended)?, &line)?,
+    };
     let child = &mut helper.0;
-    let mut stdin = child.stdin.take()?;
-    let stdout = child.stdout.take()?;
-    stdin.write_all(&line).ok()?;
     let (tx, data) = mpsc::channel();
     thread::Builder::new()
         .name("app menu pipe".into())

@@ -3,8 +3,8 @@ mod abi;
 mod native;
 mod resolver;
 use resolver::Resolver;
-use smooth_core::jumps::{add_target, local, Request, Row};
-use std::io::{self, BufRead, Read, Write};
+use smooth_core::jumps::{add_target, local, read_request, Request, Row};
+use std::io::{self, Read, Write};
 use std::thread;
 
 pub fn allow_foreground(pid: u32) {
@@ -45,11 +45,7 @@ pub fn discover(req: &mut Request, extended: bool) -> Option<String> {
     })
 }
 
-fn handle(extended: bool) -> Option<()> {
-    let mut input = io::stdin().lock();
-    let mut line = String::new();
-    (&mut input).take(16384).read_line(&mut line).ok()?;
-    let mut req: Request = serde_json::from_str(&line).ok()?;
+fn handle(mut req: Request, extended: bool) -> Option<()> {
     let items = discover(&mut req, extended).map(|id| native::read(&id, &req, extended)).unwrap_or_default();
     let rows: Vec<_> = items.iter().map(|e| &e.row).collect();
     let mut output = io::stdout().lock();
@@ -59,7 +55,6 @@ fn handle(extended: bool) -> Option<()> {
     if items.is_empty() {
         return Some(());
     }
-    drop(input);
     let index = wait_for_choice()?;
     items.get(index)?.invoke().ok()
 }
@@ -99,10 +94,15 @@ pub fn serve(extended: bool) -> ! {
         // Probe specific IIDs in the child. Windows build numbers do not
         // guarantee an interface, and the public path needs no private ABI.
         let extended = extended && cfg!(target_arch = "x86_64") && crate::util::win11();
+        // A helper is started before its menu and may wait here for minutes. It holds no COM
+        // until a request arrives, and ends when Smooth does, because the pipe then closes.
+        let Some(req) = read_request(io::stdin().lock()) else {
+            std::process::exit(1);
+        };
         if CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_err() {
             std::process::exit(1);
         }
-        let ok = handle(extended).is_some();
+        let ok = handle(req, extended).is_some();
         CoUninitialize();
         std::process::exit(if ok { 0 } else { 1 })
     }
