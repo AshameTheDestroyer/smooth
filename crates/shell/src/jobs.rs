@@ -22,6 +22,8 @@ use windows::Win32::UI::WindowsAndMessaging::PostMessageW;
 
 /// Everything that arrives from other threads.
 pub enum Msg {
+    JumpRows(u64, u32, Vec<crate::jumps::Row>),
+    JumpFailed,
     Key(os::keys::Key),
     Track(Option<os::media::Track>),
     Players(Vec<os::media::Player>),

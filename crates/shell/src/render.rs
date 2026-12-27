@@ -204,6 +204,17 @@ fn pick(st: &mut State, name: &str) -> Option<Vec<What>> {
         "sound" => What::Quick(Quick::Sound),
         "power" => What::Quick(Quick::Power),
         "weather" => What::Weather,
+        "menu-jumps" => {
+            use smooth_core::jumps::Section;
+            st.jumps.rows = vec![
+                (Section::Pinned, "Field notes".into()),
+                (Section::Recent, "Station signs.txt".into()),
+                (Section::Recent, "Week 3.txt".into()),
+                (Section::Custom("Workspaces".into()), "Atlas".into()),
+                (Section::Tasks, "New note".into()),
+            ];
+            What::Menu(Menu::App("Notes".into()))
+        }
         "menu" => What::Menu(Menu::App("Notes".into())),
         "menu-start" => What::Menu(Menu::StartApp("Notes".into())),
         "menu-language" => What::Menu(Menu::Language),

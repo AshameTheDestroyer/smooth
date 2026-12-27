@@ -372,6 +372,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = 로그인 코드는 고정하지 않으면 Smooth를 닫을 때 지워집니다. 알림은 홈 패널, 캡슐 또는 로그인 코드에 필요할 때만 읽습니다.
 Remember what I copy = 복사한 항목 기억
 Passwords from password managers are always skipped = 암호 관리자의 암호는 항상 제외합니다.
+Jump Lists in app menus = 앱 메뉴에 점프 목록 표시
 What goes online = 인터넷으로 전송되는 데이터
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = 업데이트 확인을 끄지 않으면 GitHub에서 새 버전을 확인합니다. 날씨(Open-Meteo), 추가한 주소의 캘린더, GitHub 공개 기여 내역은 각 기능을 켠 경우에만 가져옵니다. 웹 검색은 브라우저에서 열립니다.
 Your data = 내 데이터
@@ -386,6 +387,8 @@ Search apps, files and the web = 앱, 파일 및 웹 검색
 Account settings = 계정 설정
 Pinned = 고정됨
 Right-click an app to pin it here = 앱을 마우스 오른쪽 버튼으로 클릭해 여기에 고정하세요
+Tasks = 작업
+Frequent = 자주 사용하는 항목
 Recent = 최근 항목
 All apps = 모든 앱
 As administrator = 관리자 권한으로 실행

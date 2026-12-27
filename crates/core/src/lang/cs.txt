@@ -371,6 +371,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = Přihlašovací kódy se zapomenou, když se Smooth zavře, pokud si některý nepřipneš. Oznámení se čtou jen tehdy, když je potřebuje domovský panel, pilulka nebo přihlašovací kódy.
 Remember what I copy = Pamatovat si, co kopíruji
 Passwords from password managers are always skipped = Hesla ze správců hesel jsou vždy přeskočena
+Jump Lists in app menus = Seznamy odkazů v nabídkách aplikací
 What goes online = Co jde na internet
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = GitHub je dotazován na nové verze, pokud to nevypnete. Zbytek jen když ho zapnete: počasí (Open-Meteo), kalendáře na přidaných adresách, veřejná aktivita z GitHubu. Vyhledávání na webu otevírá váš prohlížeč.
 Your data = Vaše data
@@ -385,6 +386,8 @@ Search apps, files and the web = Hledat aplikace, soubory a na webu
 Account settings = Nastavení účtu
 Pinned = Připnuté
 Right-click an app to pin it here = Klikněte na aplikaci pravým tlačítkem pro připnutí
+Tasks = Úlohy
+Frequent = Časté
 Recent = Nedávné
 All apps = Všechny aplikace
 As administrator = Jako správce

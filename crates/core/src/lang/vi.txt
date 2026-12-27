@@ -374,6 +374,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = Mã đăng nhập sẽ bị xóa khi Smooth đóng, trừ khi bạn ghim mã đó. Thông báo chỉ được đọc khi bảng chính, nút trung tâm hoặc mã đăng nhập cần đến.
 Remember what I copy = Ghi nhớ những gì tôi sao chép
 Passwords from password managers are always skipped = Mật khẩu từ trình quản lý mật khẩu luôn bị bỏ qua
+Jump Lists in app menus = Danh sách nhảy trong menu ứng dụng
 What goes online = Những gì cần kết nối mạng
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = Smooth hỏi GitHub về phiên bản mới, trừ khi bạn tắt. Phần còn lại chỉ hoạt động khi bạn bật: thời tiết (Open-Meteo), lịch từ địa chỉ bạn thêm, đóng góp công khai trên GitHub. Tìm kiếm web mở trong trình duyệt của bạn.
 Your data = Dữ liệu của bạn
@@ -388,6 +389,8 @@ Search apps, files and the web = Tìm kiếm ứng dụng, tập tin và web
 Account settings = Cài đặt tài khoản
 Pinned = Đã ghim
 Right-click an app to pin it here = Nhấp chuột phải vào ứng dụng để ghim ứng dụng đó vào đây
+Tasks = Tác vụ
+Frequent = Thường dùng
 Recent = Gần đây
 All apps = Tất cả ứng dụng
 As administrator = Quyền quản trị viên

@@ -371,6 +371,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = A bejelentkezési kódok a Smooth bezárásakor törlődnek, hacsak nem tűzöl ki egyet. Az értesítéseket csak akkor olvassa, amikor a kezdőpanelnek, a pirulának vagy a bejelentkezési kódoknak szükségük van rájuk.
 Remember what I copy = Emlékezzen arra, amit másolok
 Passwords from password managers are always skipped = A jelszókezelőkből származó jelszavakat mindig kihagyja
+Jump Lists in app menus = Ugrólisták az alkalmazások menüiben
 What goes online = Mi megy online
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = A GitHubot kérdezi az új verziókról, hacsak ki nem kapcsolod. A többi csak akkor, ha bekapcsolod: időjárás (Open-Meteo), naptárak a hozzáadott címeken, nyilvános hozzájárulások a GitHubról. A webes keresések a böngésződben nyílnak meg.
 Your data = Adataid
@@ -385,6 +386,8 @@ Search apps, files and the web = Alkalmazások, fájlok és a web keresése
 Account settings = Fiókbeállítások
 Pinned = Kitűzve
 Right-click an app to pin it here = Kattints jobb gombbal egy alkalmazásra, hogy ide tűzd
+Tasks = Feladatok
+Frequent = Gyakori
 Recent = Legutóbbi
 All apps = Minden alkalmazás
 As administrator = Rendszergazdaként

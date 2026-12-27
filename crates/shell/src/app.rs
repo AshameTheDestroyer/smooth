@@ -157,6 +157,7 @@ pub struct App {
     pub motion: Motion,
     pub run: Run,
     pub link: Link,
+    pub jump: Option<Sender<usize>>,
     rx: Receiver<Msg>,
     host: isize,
     pub to: Services,
@@ -280,6 +281,7 @@ impl App {
             motion: Motion::default(),
             run,
             link,
+            jump: None,
             rx,
             host,
             to,
@@ -917,6 +919,13 @@ impl App {
     pub fn message(&mut self, m: Msg) {
         let st = &mut self.st;
         match m {
+            Msg::JumpRows(ticket, pid, rows) => {
+                if self.jump.is_some() && self.st.jumps.accept(ticket, rows) {
+                    self.st.jumps.pid = pid;
+                    self.dirty |= topic::VIEW;
+                }
+            }
+            Msg::JumpFailed => self.say(tr("That did not work"), tr("Try again")),
             Msg::Key(k) => self.key(k),
             Msg::Players(players) => {
                 st.players = players;
@@ -1427,6 +1436,9 @@ impl App {
             self.to.loader.load(t.id.clone(), t.windows.first().copied());
         }
         if tasks != st.tasks || list != st.wins {
+            if st.cfg.general.jump_lists {
+                st.pin_owners.observe(&st.apps, &pins, &list, &owner);
+            }
             self.dirty |= topic::APPS;
         }
         st.attention.retain(|h| owner.contains_key(h));
@@ -1787,6 +1799,9 @@ impl App {
     }
     pub fn close_menu(&mut self) {
         if self.shown.menu.take().is_some() {
+            self.jump = None;
+            self.st.jumps.reset();
+            self.focus_name.clear();
             self.focus = None;
             self.dirty |= topic::VIEW;
         }
@@ -1796,6 +1811,12 @@ impl App {
         self.shown.tip = None;
         self.cancel(Tick::Tip);
         self.focus = None;
+        self.st.jumps.reset();
+        self.focus_name.clear();
+        self.jump = match &what {
+            What::Menu(Menu::App(id)) if !self.run.hands_off => crate::jumps::start(&self.st, id, self.link.clone()),
+            _ => None,
+        };
         self.shown.menu = Some(Panel { what, monitor, from: rect(x, y, 0.0, 0.0) });
         self.dirty |= topic::VIEW;
         if !self.run.hands_off {
@@ -2111,6 +2132,12 @@ impl App {
         let now = self.st.cfg.clone();
         if was == now {
             return;
+        }
+        if was.general.jump_lists && !now.general.jump_lists {
+            self.st.pin_owners = Default::default();
+            if self.jump.is_some() {
+                self.close_menu();
+            }
         }
         self.unsaved.config = true;
         self.after(Tick::Save, 400);

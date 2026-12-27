@@ -33,12 +33,21 @@ impl App {
         }
     }
     pub fn act(&mut self, a: Act, at: At) {
+        if let Act::Jump(ticket, index) = a {
+            if at.slot != Slot::Menu || !self.st.jumps.contains(ticket, index) {
+                return;
+            }
+            smooth_platform::jumps::allow_foreground(self.st.jumps.pid);
+            if self.jump.take().is_none_or(|tx| tx.send(index).is_err()) {
+                self.say(tr("Not available"), tr("Try again"));
+            }
+        }
         // A menu is gone once something was chosen from it.
         if at.slot == Slot::Menu {
             self.close_menu();
         }
         match a {
-            Act::None | Act::Slide(_) => {}
+            Act::None | Act::Slide(_) | Act::Jump(..) => {}
             Act::Open(What::Menu(m)) => {
                 // A menu of the bar has nothing to do with the panel that is open next to it.
                 if matches!(at.slot, Slot::Bar(i) if self.panel().is_some_and(|p| grows_from(&self.st, p) != Some(i))) {

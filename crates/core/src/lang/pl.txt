@@ -370,6 +370,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = Kody logowania znikają po zamknięciu Smooth, chyba że któryś przypniesz. Powiadomienia są czytane tylko wtedy, gdy potrzebuje ich panel główny, pigułka lub kody logowania.
 Remember what I copy = Zapamiętuj, co kopiuję
 Passwords from password managers are always skipped = Hasła z menedżerów haseł są zawsze pomijane
+Jump Lists in app menus = Listy szybkiego dostępu w menu aplikacji
 What goes online = Co łączy się z internetem
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = GitHub jest pytany o nowe wersje, chyba że to wyłączysz. Reszta tylko, gdy ją włączysz: pogoda (Open-Meteo), kalendarze spod dodanych adresów, publiczna aktywność z GitHuba. Szukanie w internecie otwiera Twoją przeglądarkę.
 Your data = Twoje dane
@@ -384,6 +385,8 @@ Search apps, files and the web = Szukaj aplikacji, plików i w internecie
 Account settings = Ustawienia konta
 Pinned = Przypięte
 Right-click an app to pin it here = Kliknij aplikację prawym przyciskiem, żeby ją tu przypiąć
+Tasks = Zadania
+Frequent = Często używane
 Recent = Ostatnie
 All apps = Wszystkie aplikacje
 As administrator = Jako administrator

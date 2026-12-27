@@ -370,6 +370,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = Коды входа забываются при закрытии Smooth, если код не закреплён. Уведомления читаются, только пока они нужны главной панели, капсуле или кодам входа
 Remember what I copy = Сохранять скопированное
 Passwords from password managers are always skipped = Пароли из менеджеров паролей всегда пропускаются
+Jump Lists in app menus = Списки переходов в меню приложений
 What goes online = Что выходит в сеть
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = GitHub проверяется на наличие обновлений, если вы это не отключили. Остальное подключается по вашему выбору: погода (Open-Meteo), календари по добавленным адресам, публичная активность GitHub. Поиск в интернете открывается в браузере
 Your data = Ваши данные
@@ -384,6 +385,8 @@ Search apps, files and the web = Поиск приложений, файлов �
 Account settings = Настройки аккаунта
 Pinned = Закреплённые
 Right-click an app to pin it here = Нажмите правой кнопкой на приложение, чтобы закрепить его
+Tasks = Задачи
+Frequent = Часто используемые
 Recent = Недавние
 All apps = Все приложения
 As administrator = От имени администратора

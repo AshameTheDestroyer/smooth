@@ -18,6 +18,11 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
+fn switch_app_menu(current: &What, button: Button, other: Option<&Act>) -> bool {
+    matches!((current, button, other),
+        (What::Menu(Menu::App(a)), Button::Right, Some(Act::Open(What::Menu(Menu::App(b))))) if a != b)
+}
+
 /// What the held mouse button is doing. Screens are given by their input window.
 pub enum Grab {
     None,
@@ -348,10 +353,13 @@ impl App {
         self.hide_tip();
         self.show_focus(None);
         let hit = self.screens[n].hit(&self.st, x, y);
-        if self.shown.menu.is_some() && !matches!(hit, Some((Slot::Menu, _))) {
-            self.close_menu();
-            // The menu was in the way of whatever is under it: this click only closed it.
-            return;
+        if let Some(current) = self.shown.menu.as_ref().filter(|_| !matches!(hit, Some((Slot::Menu, _)))) {
+            let other = hit.and_then(|(slot, place)| self.screens[n].spot(slot, place?).map(|(s, _)| &s.alt));
+            if !switch_app_menu(&current.what, button, other) {
+                self.close_menu();
+                return;
+            }
+            // Keep the bar visible until the matching release replaces this menu.
         }
         let Some((slot, place)) = hit else { return };
         let Some((spot, r)) = place.and_then(|p| self.screens[n].spot(slot, p)).map(|(s, r)| (s.clone(), r)) else {
@@ -363,6 +371,11 @@ impl App {
             }
             return;
         };
+        // A late response can appear under a pointer that meant to dismiss the menu.
+        if button == Button::Left && matches!(spot.act, Act::Jump(..)) && !self.st.jumps.armed() {
+            self.close_menu();
+            return;
+        }
         let place = place.unwrap();
         // A tray right-click hands focus over on release, after the click is confirmed.
         if button != Button::Right || !matches!(spot.alt, Act::TrayMenu(_)) {
@@ -438,6 +451,9 @@ impl App {
                 let Some((spot, from)) = self.screens[n].spot(slot, place).map(|(s, r)| (s.clone(), r)) else { return };
                 // The page may have changed in the meantime; then this is a different button.
                 if hit != Some((slot, Some(place))) || spot.label != label {
+                    if button == Button::Right && slot != Slot::Menu && self.shown.menu.is_some() {
+                        self.close_menu();
+                    }
                     return;
                 }
                 let at = At { monitor, slot, from, x, y };
@@ -1325,6 +1341,18 @@ fn pointer_moved(origin: &mut Option<(i32, i32)>, at: (i32, i32)) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn right_click_moves_only_between_different_app_menus() {
+        let one = What::Menu(Menu::App("One".into()));
+        let two = Act::Open(What::Menu(Menu::App("Two".into())));
+        assert!(switch_app_menu(&one, Button::Right, Some(&two)));
+        assert!(!switch_app_menu(&one, Button::Right, Some(&Act::Open(one.clone()))));
+        assert!(!switch_app_menu(&one, Button::Left, Some(&two)));
+        assert!(!switch_app_menu(&What::Menu(Menu::Bar), Button::Right, Some(&two)));
+        assert!(!switch_app_menu(&one, Button::Right, Some(&Act::TrayMenu(0))));
+        assert!(!switch_app_menu(&one, Button::Right, None));
+    }
 
     #[test]
     fn win_b_skips_controls_and_hidden_icons() {

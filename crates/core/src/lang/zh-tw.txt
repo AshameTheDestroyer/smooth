@@ -373,6 +373,7 @@ There is no account and no tracking. Notes, clipboard and screen time live in on
 Login codes are forgotten when Smooth closes, unless you pin one. Notifications are only read while the home panel, the pill or login codes need them. = 關閉 Smooth 後會忘記登入驗證碼，除非你將其釘選。只有在首頁、膠囊列或登入驗證碼需要時才會讀取通知。
 Remember what I copy = 記住我複製的內容
 Passwords from password managers are always skipped = 一律略過來自密碼管理工具的密碼
+Jump Lists in app menus = 在應用程式選單中顯示捷徑清單
 What goes online = 會連上網路的功能
 GitHub is asked for new versions, unless you switch that off. The rest only if you switch it on: weather (Open-Meteo), calendars at the addresses you add, public contributions from GitHub. Web searches open in your browser. = Smooth 會向 GitHub 查詢新版本，你可以關閉這項功能。其餘功能只有在你開啟後才會連線：天氣（Open-Meteo）、你所新增網址的行事曆，以及 GitHub 的公開貢獻。網頁搜尋會在你的瀏覽器中開啟。
 Your data = 你的資料
@@ -387,6 +388,8 @@ Search apps, files and the web = 搜尋應用程式、檔案和網頁
 Account settings = 帳戶設定
 Pinned = 已釘選
 Right-click an app to pin it here = 在應用程式上按一下滑鼠右鍵，即可釘選到這裡
+Tasks = 工作
+Frequent = 常用
 Recent = 最近
 All apps = 所有應用程式
 As administrator = 以系統管理員身分

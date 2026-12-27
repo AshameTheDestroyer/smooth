@@ -4,6 +4,7 @@ use crate::state::*;
 use crate::ui::*;
 use smooth_compose::painter::Shared;
 use smooth_core::i18n::tr;
+use smooth_core::jumps::Section;
 use smooth_core::rect;
 use smooth_core::removal::{self, Remove};
 use smooth_core::stash::StashKind;
@@ -159,17 +160,86 @@ fn items(st: &State, monitor: isize, m: &Menu) -> Vec<Option<Item>> {
     }
 }
 
+const HEADING: f32 = 27.0;
+const SHORTCUT: f32 = 31.0;
+
+fn group_start(rows: &[crate::jumps::Row], i: usize) -> bool {
+    i == 0 || rows[i].0 != rows[i - 1].0
+}
+
+fn content_height(st: &State) -> f32 {
+    let rows = &st.jumps.rows;
+    let headings = (0..rows.len()).filter(|&i| group_start(rows, i)).count();
+    rows.len() as f32 * SHORTCUT + headings as f32 * HEADING
+}
+
+fn commands(v: &[Option<Item>]) -> f32 {
+    v.iter().map(|i| if i.is_some() { ROW } else { GAP }).sum()
+}
+
+fn viewport(st: &State, ctx: Ctx, m: &Menu, base: f32) -> f32 {
+    if !matches!(m, Menu::App(_)) || st.jumps.rows.is_empty() {
+        return 0.0;
+    }
+    let room = ctx.h - crate::layout::STRIP - 24.0 - base - GAP - 14.0;
+    if room < HEADING + SHORTCUT {
+        return 0.0;
+    }
+    content_height(st).min(444.0).min(room)
+}
+
+pub fn body(ui: &mut Ui) {
+    let mut area = ui.p.area();
+    let rows = &ui.st.jumps.rows;
+    for (index, (section, title)) in rows.iter().enumerate() {
+        let (glyph, heading) = match section {
+            Section::Pinned => (g::PIN, tr("Pinned")),
+            Section::Recent => (g::CLOCK, tr("Recent")),
+            Section::Frequent => (g::CLOCK, tr("Frequent")),
+            Section::Custom(name) if name.is_empty() => (g::LINK, tr("Menu")),
+            Section::Custom(name) => (g::LINK, name.as_str()),
+            Section::Tasks => (g::WINDOW, tr("Tasks")),
+        };
+        if group_start(rows, index) {
+            let r = area.cut_top(HEADING).inset(11.0, 0.0);
+            ui.text(heading, r, 12.0, 600, ui.c.dim);
+        }
+        let r = area.cut_top(SHORTCUT);
+        ui.spot(r, title, 10.0, Act::Jump(ui.st.jumps.ticket, index));
+        let mut q = r.inset(11.0, 0.0);
+        ui.p.icon(glyph, q.cut_left(16.0), 13.0, ui.c.dim);
+        q.cut_left(12.0);
+        ui.text(title, q, 13.0, 400, ui.c.text);
+    }
+}
+
 pub fn size(st: &State, sh: &Shared, ctx: Ctx, m: &Menu) -> (f32, f32) {
     let v = items(st, ctx.monitor, m);
     let w = v.iter().flatten().map(|i| sh.measure(&i.label, 13.0, if i.glyph == QUESTION { 600 } else { 400 }, None).0 - if i.glyph == QUESTION { 28.0 } else { 0.0 });
-    let w = w.fold(120.0, f32::max).min(320.0);
-    (w.ceil() + 68.0, v.iter().map(|i| if i.is_some() { ROW } else { GAP }).sum::<f32>() + 14.0)
+    let mut width = w.fold(120.0, f32::max).min(320.0).ceil() + 68.0;
+    let base = commands(&v);
+    let h = viewport(st, ctx, m, base);
+    if h > 0.0 {
+        let longest = st.jumps.rows.iter().map(|(_, t)| sh.measure(t, 13.0, 400, None).0).fold(0.0, f32::max);
+        width = width.max((longest.ceil() + 68.0).clamp(260.0, 340.0)).min((ctx.w - 16.0).max(1.0));
+    }
+    (width, base + 14.0 + if h > 0.0 { h + GAP } else { 0.0 })
 }
 
 pub fn draw(ui: &mut Ui, m: &Menu) {
     let c = ui.c;
     let mut a = ui.p.area().inset(7.0, 7.0);
-    for i in items(ui.st, ui.ctx.monitor, m) {
+    let v = items(ui.st, ui.ctx.monitor, m);
+    let h = viewport(ui.st, ui.ctx, m, commands(&v));
+    if h > 0.0 {
+        // Keep existing commands anchored against the bar as the list arrives.
+        let bottom = ui.st.cfg.bar.edge == smooth_core::config::Edge::Bottom;
+        let body = if bottom { a.cut_top(h) } else { a.cut_bottom(h) };
+        ui.out.body = Some((body, content_height(ui.st)));
+        let r = if bottom { a.cut_top(GAP) } else { a.cut_bottom(GAP) };
+        ui.p.fill(rect(r.x + 8.0, r.cy() - 0.5, r.w - 16.0, 1.0), 0.0, c.line);
+    }
+    for i in v {
         let Some(i) = i else {
             let r = a.cut_top(GAP);
             ui.p.fill(rect(r.x + 8.0, r.cy() - 0.5, r.w - 16.0, 1.0), 0.0, c.line);
